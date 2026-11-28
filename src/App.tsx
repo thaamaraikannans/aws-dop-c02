@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowUp, ArrowUpRight, Check, ChevronsUpDown, Copy, Search, X } from "lucide-react";
+import { ArrowUp, ArrowUpRight, Check, ChevronsUpDown, Copy, Layers, Maximize2, Search, X } from "lucide-react";
 import { AnalyticsView } from "./components/AnalyticsView";
 import { DashboardHero } from "./components/DashboardHero";
 import { FilterSidebar } from "./components/FilterSidebar";
@@ -33,6 +33,8 @@ export function App() {
   const [pageSize, setPageSize] = useState<number | "all">(20);
   const [page, setPage] = useState(1);
   const [forceExpanded, setForceExpanded] = useState(false);
+  const [focusView, setFocusView] = useState(false);
+  const [focusIdx, setFocusIdx] = useState(0);
   const [showBackTop, setShowBackTop] = useState(false);
   const [copiedCli, setCopiedCli] = useState(false);
 
@@ -152,6 +154,7 @@ export function App() {
   const safePage = Math.min(page, totalPages);
   const startIdx = (safePage - 1) * size;
   const pageItems = filtered.slice(startIdx, startIdx + size);
+  const safeFocusIdx = Math.min(focusIdx, Math.max(0, filtered.length - 1));
 
   const toggleBookmark = (id: string) => {
     setBookmarks((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
@@ -274,7 +277,7 @@ export function App() {
       )}
 
       {(mode === "study" || mode === "quiz") && (
-        <div className="mx-auto mt-6 grid max-w-[1140px] grid-cols-1 gap-6 px-4 pb-12 sm:px-6 lg:grid-cols-[270px_minmax(0,1fr)]">
+        <div className="mx-auto mt-4 grid max-w-[1140px] grid-cols-1 gap-5 px-4 pb-10 sm:px-6 lg:grid-cols-[260px_minmax(0,1fr)]">
           <FilterSidebar
             total={questions.length}
             bankACount={bankACount}
@@ -378,15 +381,33 @@ export function App() {
                 <ChevronsUpDown className="h-3.5 w-3.5" />
                 {forceExpanded ? "Collapse" : "Expand All"}
               </button>
+
+              <button
+                onClick={() => {
+                  setFocusView((v) => !v);
+                  setFocusIdx(0);
+                }}
+                title="Switch between List View and 1-Question Focus View"
+                className={`inline-flex items-center gap-1 rounded-full border px-3.5 py-2 text-[11px] font-extrabold tracking-[0.06em] uppercase transition ${
+                  focusView
+                    ? "border-[#f4511e] bg-[#f4511e] text-white"
+                    : "border-[#07121c]/20 bg-white text-[#07121c] hover:border-[#f4511e] dark:border-white/15 dark:bg-[#07121c] dark:text-white"
+                }`}
+              >
+                {focusView ? <Layers className="h-3.5 w-3.5" /> : <Maximize2 className="h-3.5 w-3.5" />}
+                {focusView ? "List View" : "Focus View"}
+              </button>
             </div>
 
-            <div className="mb-4 flex flex-wrap items-center justify-between gap-2 px-1 text-xs font-bold text-[#07121c]/75 dark:text-[#abc2ce]">
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2 px-1 text-xs font-bold text-[#07121c]/75 dark:text-[#abc2ce]">
               <span>
                 {filtered.length === 0
                   ? "Showing 0 matching questions"
+                  : focusView
+                  ? `Focus Question ${safeFocusIdx + 1} of ${filtered.length}`
                   : `Showing ${startIdx + 1}–${startIdx + pageItems.length} of ${filtered.length} questions`}
               </span>
-              {totalPages > 1 && (
+              {!focusView && totalPages > 1 && (
                 <div className="flex items-center gap-2">
                   <button
                     disabled={safePage <= 1}
@@ -413,29 +434,97 @@ export function App() {
                   </button>
                 </div>
               )}
+              {focusView && filtered.length > 0 && (
+                <div className="flex items-center gap-2">
+                  <button
+                    disabled={safeFocusIdx <= 0}
+                    onClick={() => setFocusIdx((i) => Math.max(0, i - 1))}
+                    className="rounded-full border border-[#07121c]/20 bg-white px-3.5 py-1 text-xs font-extrabold text-[#07121c] disabled:opacity-40 dark:border-white/15 dark:bg-[#0c1c2a] dark:text-white"
+                  >
+                    &larr; Prev
+                  </button>
+                  <button
+                    disabled={safeFocusIdx >= filtered.length - 1}
+                    onClick={() => setFocusIdx((i) => Math.min(filtered.length - 1, i + 1))}
+                    className="rounded-full bg-[#07121c] px-3.5 py-1 text-xs font-extrabold text-white disabled:opacity-40 dark:bg-[#f4511e]"
+                  >
+                    Next &rarr;
+                  </button>
+                </div>
+              )}
             </div>
 
             {pageItems.length === 0 ? (
               <div className="rounded-3xl border border-dashed border-[#07121c]/30 bg-[#f6fbfd]/90 p-12 text-center text-sm font-semibold text-[#07121c]/70 dark:border-white/20 dark:bg-[#0c1c2a]/90 dark:text-[#abc2ce]">
                 No questions match your current filters. Try clearing your search or switching domains.
               </div>
-            ) : (
-              <div className="space-y-4">
-                {pageItems.map((q) => (
-                  <QuestionCard
-                    key={q.id}
-                    question={q}
-                    searchTerm={search}
-                    interactive={mode === "quiz"}
-                    isBookmarked={bookmarkSet.has(q.id)}
-                    submittedAnswer={userAnswers[q.id]}
-                    forceExpanded={forceExpanded}
-                    onToggleBookmark={toggleBookmark}
-                    onSubmitAnswer={submitAnswer}
-                    onResetAnswer={resetSingleAnswer}
-                  />
-                ))}
+            ) : focusView ? (
+              <div>
+                <QuestionCard
+                  key={filtered[safeFocusIdx].id}
+                  question={filtered[safeFocusIdx]}
+                  searchTerm={search}
+                  interactive={mode === "quiz"}
+                  isBookmarked={bookmarkSet.has(filtered[safeFocusIdx].id)}
+                  submittedAnswer={userAnswers[filtered[safeFocusIdx].id]}
+                  forceExpanded={forceExpanded}
+                  onToggleBookmark={toggleBookmark}
+                  onSubmitAnswer={submitAnswer}
+                  onResetAnswer={resetSingleAnswer}
+                />
               </div>
+            ) : (
+              <>
+                <div className="space-y-4">
+                  {pageItems.map((q) => (
+                    <QuestionCard
+                      key={q.id}
+                      question={q}
+                      searchTerm={search}
+                      interactive={mode === "quiz"}
+                      isBookmarked={bookmarkSet.has(q.id)}
+                      submittedAnswer={userAnswers[q.id]}
+                      forceExpanded={forceExpanded}
+                      onToggleBookmark={toggleBookmark}
+                      onSubmitAnswer={submitAnswer}
+                      onResetAnswer={resetSingleAnswer}
+                    />
+                  ))}
+                </div>
+
+                {totalPages > 1 && (
+                  <div className="mt-5 flex items-center justify-between rounded-2xl border border-[#07121c]/15 bg-[#f6fbfd]/90 px-4 py-3 text-xs font-bold text-[#07121c]/80 dark:border-white/15 dark:bg-[#0c1c2a]/90 dark:text-[#abc2ce]">
+                    <span>
+                      Showing {startIdx + 1}–{startIdx + pageItems.length} of {filtered.length}
+                    </span>
+                    <div className="flex items-center gap-2">
+                      <button
+                        disabled={safePage <= 1}
+                        onClick={() => {
+                          setPage((p) => p - 1);
+                          window.scrollTo({ top: 0, behavior: "smooth" });
+                        }}
+                        className="rounded-full border border-[#07121c]/20 bg-white px-3.5 py-1.5 text-xs font-extrabold text-[#07121c] disabled:opacity-40 dark:border-white/15 dark:bg-[#07121c] dark:text-white"
+                      >
+                        &larr; Prev
+                      </button>
+                      <span>
+                        Page {safePage} of {totalPages}
+                      </span>
+                      <button
+                        disabled={safePage >= totalPages}
+                        onClick={() => {
+                          setPage((p) => p + 1);
+                          window.scrollTo({ top: 0, behavior: "smooth" });
+                        }}
+                        className="rounded-full bg-[#07121c] px-3.5 py-1.5 text-xs font-extrabold text-white disabled:opacity-40 dark:bg-[#f4511e]"
+                      >
+                        Next &rarr;
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </>
             )}
           </main>
         </div>
