@@ -225,6 +225,7 @@ export function App() {
         onModeChange={(m) => {
           setAutoExamCount(null);
           setMode(m);
+          window.scrollTo({ top: 0, behavior: "smooth" });
         }}
         totalQuestions={questions.length}
         dark={dark}
@@ -233,18 +234,21 @@ export function App() {
         onResetProgress={() => setUserAnswers({})}
       />
 
-      <DashboardHero
-        total={questions.length}
-        bankACount={bankACount}
-        bankBCount={bankBCount}
-        answeredCount={answeredCount}
-        correctCount={correctCount}
-        savedCount={bookmarks.length}
-        onQuickExam={() => {
-          setAutoExamCount(25);
-          setMode("exam");
-        }}
-      />
+      {(mode === "study" || mode === "quiz") && (
+        <DashboardHero
+          total={questions.length}
+          bankACount={bankACount}
+          bankBCount={bankBCount}
+          answeredCount={answeredCount}
+          correctCount={correctCount}
+          savedCount={bookmarks.length}
+          onQuickExam={() => {
+            setAutoExamCount(25);
+            setMode("exam");
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          }}
+        />
+      )}
 
       {mode === "exam" && (
         <MockExamSimulator

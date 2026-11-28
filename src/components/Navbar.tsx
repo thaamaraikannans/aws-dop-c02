@@ -28,7 +28,7 @@ export function Navbar({
   onResetProgress,
 }: NavbarProps) {
   return (
-    <header className="sticky top-4 z-50 mx-auto w-[min(94%,1140px)] px-1">
+    <header className="relative z-30 mx-auto w-[min(94%,1140px)] px-1 pt-4">
       <nav
         aria-label="Main navigation"
         className="flex h-16 items-center justify-between gap-3 rounded-full border border-white/85 bg-[#f6fdff]/80 px-3 py-1.5 shadow-[0_12px_35px_rgba(7,18,28,0.12)] backdrop-blur-xl dark:border-slate-700/80 dark:bg-[#0c1c2a]/85 dark:shadow-[0_12px_35px_rgba(0,0,0,0.45)]"

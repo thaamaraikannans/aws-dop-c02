@@ -34,7 +34,7 @@ export function FilterSidebar({
   ];
 
   return (
-    <aside className="space-y-6 rounded-3xl border border-[#07121c]/20 bg-[#f6fbfd]/95 p-5 shadow-sm backdrop-blur-md dark:border-white/15 dark:bg-[#0c1c2a]/90 lg:sticky lg:top-24 lg:max-h-[calc(100vh-7.5rem)] lg:overflow-y-auto">
+    <aside className="space-y-6 rounded-3xl border border-[#07121c]/20 bg-[#f6fbfd]/95 p-5 shadow-sm backdrop-blur-md dark:border-white/15 dark:bg-[#0c1c2a]/90 lg:sticky lg:top-6 lg:max-h-[calc(100vh-3rem)] lg:overflow-y-auto">
       <div>
         <div className="mb-2.5 border-t border-[#07121c]/20 pt-2 text-[10px] font-black tracking-[0.13em] text-[#07121c]/70 uppercase dark:border-white/20 dark:text-[#87a3b0]">
           Question Banks

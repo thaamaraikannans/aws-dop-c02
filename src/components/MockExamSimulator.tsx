@@ -321,7 +321,7 @@ export function MockExamSimulator({
           </div>
         </div>
 
-        <aside className="rounded-3xl border border-[#07121c]/20 bg-[#07121c] p-5 text-white shadow-lg lg:sticky lg:top-24">
+        <aside className="rounded-3xl border border-[#07121c]/20 bg-[#07121c] p-5 text-white shadow-lg lg:sticky lg:top-6">
           <div className="rounded-2xl border border-white/15 bg-white/5 py-3 text-center font-display text-4xl font-black tracking-tight text-[#f4511e]">
             {String(mins).padStart(2, "0")}:{String(secs).padStart(2, "0")}
           </div>
