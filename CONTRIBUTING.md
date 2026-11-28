@@ -19,7 +19,7 @@ Thank you for helping improve this community resource!
 2. **Edit** the relevant source dataset (`data/dop_c02_bank_a.json` or `data/dop_c02_bank_b.json`) or script in `scripts/`.
    - Keep `correct_answers` as an uppercase array (e.g., `["A"]` or `["A", "C", "F"]`).
    - Match `required_choices_count` to the number of expected selections (`1` for `single_choice`, `2+` for `multiple_choice`).
-3. **Rebuild** derived outputs (`data/dop_c02_master_questions.json`, `data/dop_c02_anki_deck.tsv`, `DOP-C02_Study_Guide.html`, `index.html`):
+3. **Rebuild** derived outputs (`data/dop_c02_master_questions.json`, `data/dop_c02_anki_deck.tsv`, `index.html`, `DOP-C02_Study_Guide.html`):
    ```bash
    python scripts/build_study_guide.py
    ```
