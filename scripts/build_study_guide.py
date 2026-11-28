@@ -1,24 +1,35 @@
-"""Generate a single-file, offline interactive HTML study guide combining ExamTopics and YouTube DOP-C02 datasets."""
+"""Build the unified DOP-C02 master bank, Anki TSV deck, and interactive HTML study guide.
+
+Maintained by Thaamaraikannan (@thaamaraikannans) - AWS DOP-C02 Community Question Bank.
+Usage:
+    python scripts/build_study_guide.py
+"""
 
 from __future__ import annotations
 
+import html
 import json
 from pathlib import Path
 from typing import Any, Dict, List
 
 
-ET_PATH = Path("DOP-C02 questions.json")
-YT_PATH = Path("DOP-C02_youtube_questions.json")
-OUT_HTML = Path("DOP-C02_Study_Guide.html")
+ROOT = Path(__file__).resolve().parent.parent
+DATA_DIR = ROOT / "data"
+BANK_A_PATH = DATA_DIR / "dop_c02_bank_a.json"
+BANK_B_PATH = DATA_DIR / "dop_c02_bank_b.json"
+MASTER_JSON_PATH = DATA_DIR / "dop_c02_master_questions.json"
+ANKI_TSV_PATH = DATA_DIR / "dop_c02_anki_deck.tsv"
+OUT_HTML = ROOT / "DOP-C02_Study_Guide.html"
+INDEX_HTML = ROOT / "index.html"
 
 
-def normalize_examtopics(items: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+def normalize_bank_a(items: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
     normalized = []
     for q in items:
         discussions = q.get("discussions") or []
         top_comments = [
             {
-                "author": d.get("author", ""),
+                "author": d.get("author", "Community"),
                 "selected_answer": d.get("selected_answer", ""),
                 "upvotes": d.get("upvotes", 0),
                 "comment": d.get("comment", ""),
@@ -26,18 +37,21 @@ def normalize_examtopics(items: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
             for d in sorted(discussions, key=lambda x: x.get("upvotes", 0), reverse=True)[:4]
             if d.get("comment")
         ]
+        qnum = q.get("question_number", 0)
         normalized.append(
             {
-                "uid": f"et-{q['question_number']}-{q['id']}",
-                "id": q.get("id", f"DOP-C02-Q{q.get('question_number', 0):03d}"),
-                "source": "examtopics",
-                "source_label": "ExamTopics",
+                "uid": f"bank-a-{qnum}",
+                "id": q.get("id", f"DOP-C02-Q{qnum:03d}"),
+                "source": "bank_a",
+                "source_label": "Core Bank",
                 "set_number": None,
                 "topic": q.get("topic", 1),
-                "question_number": q.get("question_number", 0),
+                "question_number": qnum,
+                "exam": q.get("exam", "AWS Certified DevOps Engineer - Professional (DOP-C02)"),
                 "type": q.get("type", "single_choice"),
                 "required_choices_count": q.get("required_choices_count", 1),
                 "question": q.get("question", ""),
+                "options": q.get("options", {}),
                 "options_list": q.get("options_list", []),
                 "correct_answers": q.get("correct_answers", []),
                 "community_votes": q.get("community_votes", {}),
@@ -49,22 +63,25 @@ def normalize_examtopics(items: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
     return normalized
 
 
-def normalize_youtube(items: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+def normalize_bank_b(items: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
     normalized = []
     for q in items:
         set_num = q.get("set_number") or q.get("topic") or 1
+        qnum = q.get("question_number", 0)
         normalized.append(
             {
-                "uid": f"yt-{q['question_number']}-{q['id']}",
-                "id": q.get("id", f"YT-DOP-C02-Q{q.get('question_number', 0):03d}"),
-                "source": "youtube",
-                "source_label": f"YouTube Set {set_num}",
+                "uid": f"bank-b-{qnum}",
+                "id": f"DOP-C02-PS-Q{qnum:03d}",
+                "source": "bank_b",
+                "source_label": f"Practice Set {set_num}",
                 "set_number": set_num,
                 "topic": set_num,
-                "question_number": q.get("question_number", 0),
+                "question_number": qnum,
+                "exam": q.get("exam", "AWS Certified DevOps Engineer - Professional (DOP-C02)"),
                 "type": q.get("type", "single_choice"),
                 "required_choices_count": q.get("required_choices_count", 1),
                 "question": q.get("question", ""),
+                "options": q.get("options", {}),
                 "options_list": q.get("options_list", []),
                 "correct_answers": q.get("correct_answers", []),
                 "community_votes": {},
@@ -76,12 +93,67 @@ def normalize_youtube(items: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
     return normalized
 
 
+def write_master_json(questions: List[Dict[str, Any]]) -> None:
+    clean_records = [
+        {
+            "id": q["id"],
+            "source": q["source"],
+            "source_label": q["source_label"],
+            "set_number": q["set_number"],
+            "topic": q["topic"],
+            "question_number": q["question_number"],
+            "exam": q["exam"],
+            "type": q["type"],
+            "required_choices_count": q["required_choices_count"],
+            "question": q["question"],
+            "options": q["options"],
+            "options_list": q["options_list"],
+            "correct_answers": q["correct_answers"],
+            "explanation": q["explanation"],
+            "source_url": q["source_url"],
+        }
+        for q in questions
+    ]
+    MASTER_JSON_PATH.write_text(
+        json.dumps(clean_records, indent=2, ensure_ascii=False), encoding="utf-8"
+    )
+
+
+def write_anki_tsv(questions: List[Dict[str, Any]]) -> None:
+    rows = ["Front\tBack\tTags"]
+    for q in questions:
+        qtype = q["type"].replace("_", " ").upper()
+        front = f"<b>[{html.escape(q['id'])}] {html.escape(q['source_label'])} &bull; {html.escape(qtype)}</b><br><br>"
+        front += f"{html.escape(q['question'])}<br><br>"
+        if q["required_choices_count"] > 1:
+            front += f"<i>(Choose {q['required_choices_count']} answers)</i><br><br>"
+        for opt in q["options_list"]:
+            front += f"<b>{html.escape(str(opt['key']))}.</b> {html.escape(str(opt['text']))}<br>"
+
+        ans = ", ".join(q["correct_answers"]) if q["correct_answers"] else "Unverified"
+        back = f"<h3 style='color:green;'>Correct Answer: {html.escape(ans)}</h3>"
+        if q["explanation"]:
+            back += f"<b>Explanation:</b><br><p>{html.escape(q['explanation'])}</p>"
+        if q["source_url"]:
+            safe_url = html.escape(q["source_url"], quote=True)
+            back += f"<hr><small><a href='{safe_url}'>Reference Link</a></small>"
+
+        front_clean = front.replace("\t", " ").replace("\r", " ").replace("\n", " ")
+        back_clean = back.replace("\t", " ").replace("\r", " ").replace("\n", " ")
+        tag = f"AWS_DOP-C02 {q['source']}"
+        if q["set_number"]:
+            tag += f" Set_{q['set_number']}"
+        rows.append(f"{front_clean}\t{back_clean}\t{tag}")
+
+    ANKI_TSV_PATH.write_text("\n".join(rows) + "\n", encoding="utf-8")
+
+
 HTML_TEMPLATE = r"""<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AWS DOP-C02 Master Study Guide (839 Questions)</title>
+  <title>AWS DOP-C02 Practice Question Bank &amp; Study Guide | @thaamaraikannans</title>
   <style>
     :root {
       --bg: #f1f5f9;
@@ -104,7 +176,6 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       --green-border: #a7f3d0;
       --red: #dc2626;
       --red-soft: #fef2f2;
-      --red-border: #fecaca;
       --shadow: 0 1px 3px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.04);
       --radius: 12px;
     }
@@ -130,7 +201,6 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       --green-border: rgba(52, 211, 153, 0.35);
       --red: #f87171;
       --red-soft: rgba(239, 68, 68, 0.14);
-      --red-border: rgba(248, 113, 113, 0.35);
       --shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
     }
 
@@ -155,7 +225,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     }
 
     .topbar-inner {
-      max-width: 1060px;
+      max-width: 1080px;
       margin: 0 auto;
       display: flex;
       flex-direction: column;
@@ -172,16 +242,23 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 
     .brand h1 {
       margin: 0;
-      font-size: 1.2rem;
+      font-size: 1.18rem;
       font-weight: 700;
       letter-spacing: -0.01em;
     }
 
     .brand p {
       margin: 2px 0 0;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       color: var(--text-soft);
     }
+
+    .brand a {
+      color: var(--accent-text);
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .brand a:hover { text-decoration: underline; }
 
     .header-actions {
       display: flex;
@@ -263,7 +340,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     }
 
     .search-wrap {
-      flex: 1 1 260px;
+      flex: 1 1 250px;
       position: relative;
     }
     .search-input {
@@ -302,7 +379,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     }
 
     .container {
-      max-width: 1060px;
+      max-width: 1080px;
       margin: 20px auto 60px;
       padding: 0 20px;
     }
@@ -335,8 +412,8 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       box-shadow: var(--shadow);
     }
     .card.multi { border-left-color: var(--purple); }
-    .card.youtube { border-left-color: #ea580c; }
-    .card.youtube.multi { border-left-color: var(--purple); }
+    .card.bank_b { border-left-color: #ea580c; }
+    .card.bank_b.multi { border-left-color: var(--purple); }
 
     .card-top {
       display: flex;
@@ -368,8 +445,8 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     }
     .badge.single { background: var(--accent-soft); color: var(--accent-text); border-color: transparent; }
     .badge.multi { background: var(--purple-soft); color: var(--purple); border-color: transparent; }
-    .badge.src-yt { background: var(--amber-soft); color: var(--amber); border-color: transparent; }
-    .badge.src-et { background: var(--surface-alt); color: var(--text-muted); }
+    .badge.src-b { background: var(--amber-soft); color: var(--amber); border-color: transparent; }
+    .badge.src-a { background: var(--surface-alt); color: var(--text-muted); }
 
     .card-tools {
       display: flex;
@@ -427,9 +504,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       transition: all 0.15s ease;
     }
 
-    .practice-mode .option-item {
-      cursor: pointer;
-    }
+    .practice-mode .option-item { cursor: pointer; }
     .practice-mode .option-item:hover {
       border-color: var(--accent);
       background: var(--accent-soft);
@@ -480,9 +555,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     .quiz-feedback.ok { color: var(--green); }
     .quiz-feedback.bad { color: var(--red); }
 
-    details.ans-details {
-      margin-top: 14px;
-    }
+    details.ans-details { margin-top: 14px; }
     details.ans-details summary {
       cursor: pointer;
       display: inline-flex;
@@ -551,6 +624,17 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       color: var(--text-soft);
     }
 
+    .footer-note {
+      margin-top: 32px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      text-align: center;
+      font-size: 0.83rem;
+      color: var(--text-soft);
+    }
+    .footer-note a { color: var(--accent-text); text-decoration: none; font-weight: 600; }
+    .footer-note a:hover { text-decoration: underline; }
+
     .back-top {
       position: fixed;
       right: 20px;
@@ -573,8 +657,11 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     <div class="topbar-inner">
       <div class="header-row">
         <div class="brand">
-          <h1>AWS DevOps Engineer - Professional (DOP-C02) Master Study Guide</h1>
-          <p id="subtitle">839 Questions &bull; ExamTopics (410) + YouTube Sets 1&ndash;23 (429)</p>
+          <h1>AWS DOP-C02 Practice Question Bank &amp; Study Guide</h1>
+          <p>
+            839 Questions &bull; Core Bank (410) + Practice Sets 1&ndash;23 (429) &bull;
+            Community Project by <a href="https://github.com/thaamaraikannans/aws-dop-c02" target="_blank" rel="noopener noreferrer">@thaamaraikannans</a>
+          </p>
         </div>
         <div class="header-actions">
           <span class="stat-pill" id="score-pill">Score: 0 / 0</span>
@@ -589,8 +676,8 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       <div class="controls-row">
         <div class="tabs" role="tablist">
           <button class="tab-btn active" data-source="all">All (839)</button>
-          <button class="tab-btn" data-source="examtopics">ExamTopics (410)</button>
-          <button class="tab-btn" data-source="youtube">YouTube Sets (429)</button>
+          <button class="tab-btn" data-source="bank_a">Core Bank (410)</button>
+          <button class="tab-btn" data-source="bank_b">Practice Sets 1&ndash;23 (429)</button>
         </div>
 
         <div class="search-wrap">
@@ -604,8 +691,8 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
           <option value="multiple_choice">Multiple Choice</option>
         </select>
 
-        <select id="set-filter" class="filter-select" aria-label="Filter by YouTube set">
-          <option value="all">All Sets / Topics</option>
+        <select id="set-filter" class="filter-select" aria-label="Filter by Practice Set">
+          <option value="all">All Practice Sets</option>
         </select>
 
         <select id="status-filter" class="filter-select" aria-label="Filter by status">
@@ -638,6 +725,11 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       <div id="results-summary-bottom"></div>
       <div class="pagination" id="pagination-bottom"></div>
     </div>
+
+    <footer class="footer-note">
+      AWS Certified DevOps Engineer &ndash; Professional (DOP-C02) Community Study Bank &bull;
+      Maintained by <a href="https://github.com/thaamaraikannans/aws-dop-c02" target="_blank" rel="noopener noreferrer">Thaamaraikannan (@thaamaraikannans)</a>
+    </footer>
   </main>
 
   <button class="btn primary back-top" id="back-top-btn">&uarr; Top</button>
@@ -647,9 +739,9 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     (function () {
       const ALL_QUESTIONS = JSON.parse(document.getElementById("questions-data").textContent);
 
-      const STORAGE_BOOKMARKS = "dop_c02_bookmarks_v1";
-      const STORAGE_ANSWERS = "dop_c02_answers_v1";
-      const STORAGE_THEME = "dop_c02_theme_v1";
+      const STORAGE_BOOKMARKS = "thaamarai_dop_c02_bookmarks_v1";
+      const STORAGE_ANSWERS = "thaamarai_dop_c02_answers_v1";
+      const STORAGE_THEME = "thaamarai_dop_c02_theme_v1";
 
       let state = {
         source: "all",
@@ -685,16 +777,14 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       const elPagBottom = document.getElementById("pagination-bottom");
       const elBackTop = document.getElementById("back-top-btn");
 
-      // Populate YouTube Set dropdown
-      const ytSets = Array.from(new Set(ALL_QUESTIONS.filter(q => q.source === "youtube").map(q => q.set_number))).sort((a, b) => a - b);
-      ytSets.forEach(s => {
+      const sets = Array.from(new Set(ALL_QUESTIONS.filter(q => q.source === "bank_b").map(q => q.set_number))).sort((a, b) => a - b);
+      sets.forEach(s => {
         const opt = document.createElement("option");
         opt.value = String(s);
-        opt.textContent = `YouTube Set ${s}`;
+        opt.textContent = `Practice Set ${s}`;
         elSet.appendChild(opt);
       });
 
-      // Theme init
       function applyTheme(dark) {
         document.documentElement.classList.toggle("dark", dark);
         elThemeBtn.textContent = dark ? "Light Mode" : "Dark Mode";
@@ -720,9 +810,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 
       function isAnswerCorrect(q, pickedArr) {
         if (!pickedArr || !pickedArr.length || !q.correct_answers.length) return false;
-        const a = [...pickedArr].sort().join(",");
-        const b = [...q.correct_answers].sort().join(",");
-        return a === b;
+        return [...pickedArr].sort().join(",") === [...q.correct_answers].sort().join(",");
       }
 
       function updateStats() {
@@ -746,7 +834,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
           if (state.source !== "all" && q.source !== state.source) return false;
           if (state.type !== "all" && q.type !== state.type) return false;
           if (state.setNum !== "all") {
-            if (q.source !== "youtube" || String(q.set_number) !== state.setNum) return false;
+            if (q.source !== "bank_b" || String(q.set_number) !== state.setNum) return false;
           }
           const ua = state.userAnswers[q.uid];
           if (state.status === "bookmarked" && !state.bookmarks.has(q.uid)) return false;
@@ -814,7 +902,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         renderPagination(elPagBottom, totalPages);
 
         if (pageItems.length === 0) {
-          elList.innerHTML = `<div class="empty-state"><h3>No questions match your filters</h3><p>Try clearing the search box or switching source/status filters.</p></div>`;
+          elList.innerHTML = `<div class="empty-state"><h3>No questions match your filters</h3><p>Try clearing the search box or switching bank/status filters.</p></div>`;
           return;
         }
 
@@ -826,9 +914,9 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
           const typeBadge = isMulti
             ? `<span class="badge multi">CHOOSE ${q.required_choices_count}</span>`
             : `<span class="badge single">SINGLE CHOICE</span>`;
-          const srcBadge = q.source === "youtube"
-            ? `<span class="badge src-yt">${escapeHtml(q.source_label)}</span>`
-            : `<span class="badge src-et">ExamTopics</span>`;
+          const srcBadge = q.source === "bank_b"
+            ? `<span class="badge src-b">${escapeHtml(q.source_label)}</span>`
+            : `<span class="badge src-a">Core Bank</span>`;
           const saved = state.bookmarks.has(q.uid);
           const ua = state.userAnswers[q.uid] || [];
           const hasSubmitted = ua.length > 0;
@@ -865,7 +953,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
             let fb = "";
             if (hasSubmitted) {
               if (!q.correct_answers.length) {
-                fb = `<span class="quiz-feedback">No community answer recorded yet.</span>`;
+                fb = `<span class="quiz-feedback">No answer recorded yet.</span>`;
               } else if (isAnswerCorrect(q, ua)) {
                 fb = `<span class="quiz-feedback ok">&#10003; Correct!</span>`;
               } else {
@@ -881,14 +969,14 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
             : "";
 
           const commentsHtml = (q.top_comments && q.top_comments.length)
-            ? `<div class="comments-box"><strong>Top Community Notes:</strong>${q.top_comments.map(c =>
-                `<div class="comment-item"><strong>${escapeHtml(c.author)}</strong>${c.selected_answer ? ` &bull; Selected <strong>${escapeHtml(c.selected_answer)}</strong>` : ""}${c.upvotes ? ` &bull; ${c.upvotes} upvotes` : ""}<br>${highlightText(c.comment, term)}</div>`
+            ? `<div class="comments-box"><strong>Peer Discussion Notes:</strong>${q.top_comments.map(c =>
+                `<div class="comment-item"><strong>${escapeHtml(c.author)}</strong>${c.selected_answer ? ` &bull; Picked <strong>${escapeHtml(c.selected_answer)}</strong>` : ""}${c.upvotes ? ` &bull; ${c.upvotes} upvotes` : ""}<br>${highlightText(c.comment, term)}</div>`
               ).join("")}</div>`
             : "";
 
           const openAttr = (state.allExpanded || (state.practiceMode && hasSubmitted)) ? "open" : "";
-          const ansText = q.correct_answers.length ? q.correct_answers.join(", ") : "Not voted yet";
-          const linkText = q.source === "youtube" ? "Watch on YouTube &nearr;" : "ExamTopics Thread &nearr;";
+          const ansText = q.correct_answers.length ? q.correct_answers.join(", ") : "Pending review";
+          const linkText = q.source === "bank_b" ? "Video Walkthrough &nearr;" : "Reference Discussion &nearr;";
           const linkHtml = q.source_url
             ? `<a class="source-link" href="${escapeHtml(q.source_url)}" target="_blank" rel="noopener noreferrer">${linkText}</a>`
             : "";
@@ -926,13 +1014,12 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         }).join("");
       }
 
-      // Event listeners
       document.querySelectorAll(".tab-btn").forEach(btn => {
         btn.addEventListener("click", () => {
           document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
           btn.classList.add("active");
           state.source = btn.dataset.source;
-          if (state.source === "examtopics") state.setNum = "all", elSet.value = "all";
+          if (state.source === "bank_a") { state.setNum = "all"; elSet.value = "all"; }
           state.page = 1;
           render();
         });
@@ -1057,20 +1144,38 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 </html>
 """
 
+INDEX_REDIRECT_HTML = """<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="refresh" content="0; url=DOP-C02_Study_Guide.html" />
+  <title>AWS DOP-C02 Practice Question Bank</title>
+</head>
+<body>
+  <p>Redirecting to <a href="DOP-C02_Study_Guide.html">AWS DOP-C02 Practice Question Bank &amp; Study Guide</a>...</p>
+</body>
+</html>
+"""
+
 
 def main() -> None:
-    et_raw = json.loads(ET_PATH.read_text(encoding="utf-8-sig"))
-    yt_raw = json.loads(YT_PATH.read_text(encoding="utf-8-sig"))
+    raw_a = json.loads(BANK_A_PATH.read_text(encoding="utf-8-sig"))
+    raw_b = json.loads(BANK_B_PATH.read_text(encoding="utf-8-sig"))
 
-    combined = normalize_examtopics(et_raw) + normalize_youtube(yt_raw)
-    # Escape </ so embedded JSON can never close the <script> tag prematurely
+    combined = normalize_bank_a(raw_a) + normalize_bank_b(raw_b)
+    write_master_json(combined)
+    write_anki_tsv(combined)
+
     payload = json.dumps(combined, ensure_ascii=False).replace("</", "<\\/")
+    OUT_HTML.write_text(HTML_TEMPLATE.replace("__QUESTIONS_JSON__", payload), encoding="utf-8")
+    INDEX_HTML.write_text(INDEX_REDIRECT_HTML, encoding="utf-8")
 
-    html = HTML_TEMPLATE.replace("__QUESTIONS_JSON__", payload)
-    OUT_HTML.write_text(html, encoding="utf-8")
     print(
-        f"Generated {OUT_HTML} ({OUT_HTML.stat().st_size / (1024 * 1024):.2f} MB) "
-        f"with {len(et_raw)} ExamTopics + {len(yt_raw)} YouTube = {len(combined)} total questions"
+        f"Built:\n"
+        f"  - {MASTER_JSON_PATH.relative_to(ROOT)} ({len(combined)} questions)\n"
+        f"  - {ANKI_TSV_PATH.relative_to(ROOT)} ({len(combined)} cards)\n"
+        f"  - {OUT_HTML.name} ({OUT_HTML.stat().st_size / (1024 * 1024):.2f} MB)\n"
+        f"  - {INDEX_HTML.name} (GitHub Pages redirect)"
     )
 
 

@@ -3,7 +3,10 @@ __pycache__/
 .venv/
 .examtopics_cache/
 youtube_cache/
+_local_backup/
 clean_pages/
 *_smoke*.txt
 * dumps.txt
 *.zip
+.DS_Store
+Thumbs.db

@@ -8,8 +8,9 @@ from pathlib import Path
 from typing import Dict, List, Tuple
 
 
-CACHE_DIR = Path("youtube_cache")
-OUTPUT_JSON = Path("DOP-C02_youtube_questions.json")
+ROOT = Path(__file__).resolve().parent.parent
+CACHE_DIR = ROOT / "youtube_cache"
+OUTPUT_JSON = ROOT / "data" / "dop_c02_bank_b.json"
 WBG_OCR_PATH = CACHE_DIR / "wbg_ocr.json"
 
 QUESTION_SPLIT_RE = re.compile(

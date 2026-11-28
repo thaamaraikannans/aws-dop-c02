@@ -1,5 +1,3 @@
-beautifulsoup4
-camoufox
-playwright
-requests
-tqdm
+# Core study guide build, validation, and PowerShell quiz tools use Python 3 standard library only (no pip dependencies required).
+# Optional packages below are only needed if using external subtitle/media utilities.
+yt-dlp

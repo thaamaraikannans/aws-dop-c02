@@ -1,155 +1,124 @@
-# ExamTopics Scraper
+# AWS Certified DevOps Engineer – Professional (DOP-C02) Practice Question Bank
 
-> Built on top of [swarnava-dutta/Free-Exam-Dumps](https://github.com/swarnava-dutta/Free-Exam-Dumps). The original repo collects discussion links. This version goes further and fetches every question page, extracts the full content, and saves it in a format you can actually study from.
+A free, open, community-driven **839-question DOP-C02 study bank, interactive web quiz, PowerShell CLI practice runner, and Anki flashcard deck** curated and maintained by **[Thaamaraikannan (@thaamaraikannans)](https://github.com/thaamaraikannans)**.
+
+> Built for AWS DevOps learners and community contributors who want structured, offline-ready practice materials and clean JSON datasets to build study apps, CLI tools, or flashcards.
 
 ---
 
-## What this does differently
+## What's Inside
 
-| Feature | Original | This Repo |
+| Resource | Count / Size | Description |
 |---|---|---|
-| Scrape discussion links | ✅ | ✅ |
-| Fetch question content | ❌ | ✅ |
-| Extract options A/B/C/D | ❌ | ✅ |
-| Community answer (most voted) | ❌ | ✅ |
-| Discussion comments | ❌ | ✅ |
-| Output as `.txt` | ❌ | ✅ |
-| Output as `.json` | ❌ | ✅ |
-| JS popup bypassed | ❌ | ✅ |
-| Questions sorted in order | ❌ | ✅ |
+| **[DOP-C02_Study_Guide.html](DOP-C02_Study_Guide.html)** | **839 questions** | Single-file offline web Study Guide & Interactive Quiz (Dark/Light mode, search, bookmarks, score tracker) |
+| **[data/dop_c02_master_questions.json](data/dop_c02_master_questions.json)** | **839 questions** | Combined, unified JSON dataset (`Core Bank` + `Practice Sets 1–23`) |
+| **[data/dop_c02_bank_a.json](data/dop_c02_bank_a.json)** | **410 questions** | Core scenario bank with peer notes & vote counts |
+| **[data/dop_c02_bank_b.json](data/dop_c02_bank_b.json)** | **429 questions** | Practice Sets 1–23 with detailed reasoning & timestamped walkthrough links |
+| **[data/dop_c02_anki_deck.tsv](data/dop_c02_anki_deck.tsv)** | **839 cards** | Ready-to-import Anki flashcard deck (`Front`, `Back`, `Tags`) |
+| **[data/dop_c02_questions.txt](data/dop_c02_questions.txt)** | **410 questions** | Plain-text printable study reference |
 
 ---
 
-## How it works
+## Repository Structure
 
-ExamTopics shows a JS popup after a few page views that locks the content and kicks you back to page 1. Since this scraper fetches pages over raw HTTP without running JavaScript, that popup never triggers and the HTML comes back clean.
-
-It scans all discussion listing pages for your provider in parallel, filters the ones matching your exam code, then fetches each question page one by one. Vote counts are hidden behind a login wall, so the scraper reads all discussion comments and counts `Selected Answer: X` mentions to figure out the most accepted answer. Everything gets saved sorted by question number.
+```text
+aws-dop-c02/
+├── README.md
+├── CONTRIBUTING.md
+├── LICENSE
+├── index.html                        # GitHub Pages entry redirect -> DOP-C02_Study_Guide.html
+├── DOP-C02_Study_Guide.html          # Offline/Web interactive Study Guide & Quiz (839 Qs)
+├── data/
+│   ├── dop_c02_master_questions.json # Combined 839-question JSON bank
+│   ├── dop_c02_bank_a.json           # Core question bank (410 Qs)
+│   ├── dop_c02_bank_b.json           # Practice Sets 1–23 (429 Qs)
+│   ├── dop_c02_anki_deck.tsv         # 839-card Anki import deck
+│   └── dop_c02_questions.txt         # Plain-text question reference
+└── scripts/
+    ├── practice_quiz.ps1             # Interactive PowerShell CLI quiz runner
+    ├── build_study_guide.py          # Rebuilds HTML Study Guide, Master JSON, and Anki TSV
+    ├── validate_questions.py         # Validates JSON schema, IDs, options, and answers
+    ├── merge_datasets.ps1            # Deduplicates & merges custom JSON banks
+    ├── extract_practice_sets.py      # Extracts practice sets from local caption/OCR cache
+    └── youtube_urls.txt              # Reference links for Practice Sets 1–23
+```
 
 ---
 
-## Setup
+## Quick Start for Learners
 
-**Requirements:** Python 3.9 or above
+### 1. Interactive Web Study Guide (Recommended, Zero Setup)
+Open **[DOP-C02_Study_Guide.html](DOP-C02_Study_Guide.html)** directly in any browser (or enable GitHub Pages on `main` to host via `index.html`).
 
-Clone the repo:
+- Switch between **Study Mode** (expandable answers/explanations) and **Quiz Mode** (clickable `A`–`G` options with instant feedback & live score)
+- Filter by **Core Bank (410)**, **Practice Sets 1–23 (429)**, **Single/Multiple Choice**, **Practice Set #**, or **Bookmarked / Unanswered / Incorrect**
+- Toggle **Dark / Light Mode** (`localStorage` persists bookmarks, quiz progress, and theme)
+
+### 2. Terminal Practice Quiz (Windows PowerShell)
+Run the interactive CLI quiz directly from the repository root:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\practice_quiz.ps1
+```
+
+Or pass options directly:
+
+```powershell
+# Practice 20 questions sequentially from Practice Sets 1–23
+powershell -ExecutionPolicy Bypass -File .\scripts\practice_quiz.ps1 -Dataset bank_b -Mode sequential -Count 20
+
+# Practice 15 random questions from the 839-question Master Bank
+powershell -ExecutionPolicy Bypass -File .\scripts\practice_quiz.ps1 -Dataset master -Mode random -Count 15
+```
+
+### 3. Anki Flashcards
+1. Open Anki and select **File → Import**.
+2. Choose `data/dop_c02_anki_deck.tsv`.
+3. Set separator to **Tab** and check **Allow HTML in fields**.
+
+---
+
+## Quick Start for Developers & Contributors
+
+All build and validation scripts use **Python 3 standard library only** — no external `pip` dependencies required.
 
 ```bash
-git clone https://github.com/arvind88765/examtopics-scraper.git
-cd examtopics-scraper
+# 1. Validate all JSON question banks
+python scripts/validate_questions.py
+
+# 2. Rebuild Master JSON, Anki TSV (839 cards), and DOP-C02_Study_Guide.html
+python scripts/build_study_guide.py
 ```
 
-Run setup (one time only):
+### JSON Question Schema
 
-```
-install_dependencies.bat
+Each entry in `data/dop_c02_master_questions.json` follows a consistent structure you can plug directly into web apps, Discord/Slack bots, or mobile quiz tools:
+
+```json
+{
+  "id": "DOP-C02-PS-Q001",
+  "source": "bank_b",
+  "source_label": "Practice Set 1",
+  "set_number": 1,
+  "topic": 1,
+  "question_number": 1,
+  "exam": "AWS Certified DevOps Engineer - Professional (DOP-C02)",
+  "type": "single_choice",
+  "required_choices_count": 1,
+  "question": "...",
+  "options": { "A": "...", "B": "...", "C": "...", "D": "..." },
+  "options_list": [{ "key": "A", "text": "..." }],
+  "correct_answers": ["A"],
+  "explanation": "...",
+  "source_url": "https://..."
+}
 ```
 
-This creates a local `.venv` folder, installs all required packages, and downloads the Camoufox browser runtime used as a fallback when the fast HTTP scanner gets blocked.
+See [CONTRIBUTING.md](CONTRIBUTING.md) if you'd like to add questions, fix typos/explanations, or build tools on top of this bank.
 
 ---
 
-## Running
+## Community & License
 
-Double-click `run_scraper.bat`
-
-It will ask you two things:
-
-**Provider** - the vendor name as it appears on ExamTopics. Examples: `amazon`, `microsoft`, `servicenow`, `fortinet`, `cisco`
-
-**Exam code** - the exam slug. Examples: `CIS-CSM`, `AIF-C01`, `FCP-FAZ-AN-7-6`, `DOP-C02`
-
-After that it runs on its own. No more input needed.
-
----
-
-## Output
-
-Files are saved in the same folder as `run_scraper.bat`:
-
-```
-CIS-CSM questions.txt
-CIS-CSM questions.json
-```
-
-The `.txt` is readable as a study document. The `.json` is structured data you can feed into other tools.
-
-Sample from the txt:
-
-```
-════════════════════════════════════════════════════════════
-QUESTION #1
-════════════════════════════════════════════════════════════
-
-Question:
-Agents and managers cannot create knowledge articles from Community questions.
-
-Options:
-  A. True
-  B. False
-
-Community Votes:
-  A -> 4
-  B -> 5
-
-Most Accepted Answer:
-  B. False
-
-Discussion:
-  1. Selected Answer: A - requires knowledge harvester role, not agents
-  2. Selected Answer: B - sn_customerservice_agent allows article creation
-
-URL: https://www.examtopics.com/discussions/servicenow/view/91460-...
-```
-
----
-
-## Practice with the JSON
-
-Upload the `.json` file to [quiz-three-orcin.vercel.app](https://quiz-three-orcin.vercel.app/) to turn it into a proper practice test with MCQ mode, answer reveal, and mock exam flow.
-
----
-
-## Notes
-
-Only free public questions get scraped. Questions locked behind contributor access come back empty - that is ExamTopics paywall, not a bug.
-
-Cache is stored in `.examtopics_cache` for 6 hours. Re-running within that window skips re-fetching pages. Delete the folder to force a fresh scrape.
-
----
-
-## Video Guide
-
-https://github.com/user-attachments/assets/1556fafd-1d11-4389-bd8b-1f1b2ec0babc
-
-
-
-
-## Project structure
-
-```
-run_scraper.bat
-install_dependencies.bat
-main.py
-examtopics/
-  fast_scanner.py       - parallel listing scan (64 workers)
-  browser_scraper.py    - Camoufox fallback for blocked pages
-  question_parser.py    - parses question pages into structured data
-  http_client.py        - HTTP with retry and connection pooling
-  cache.py              - HTML cache
-  parsers.py            - HTML parsing and block detection
-  matching.py           - provider, slug and question number matching
-  output.py             - writes .txt and .json
-  cleaner.py            - strips popups and noise from HTML
-  settings.py           - all config in one place
-```
-
----
-
-## Credits
-
-Core scraper, Camoufox integration, HTTP client and caching by [swarnava-dutta](https://github.com/swarnava-dutta/Free-Exam-Dumps). This repo adds question parsing, answer extraction, popup suppression and structured output on top of that foundation.
-
----
-
-If this saved you time before an exam, a star helps others find it too ⭐
+Maintained by **[Thaamaraikannan (@thaamaraikannans)](https://github.com/thaamaraikannans)** for the AWS DevOps learning community.  
+Released under the [MIT License](LICENSE).
