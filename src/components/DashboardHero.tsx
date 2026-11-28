@@ -1,6 +1,7 @@
 import { ArrowUpRight, Play } from "lucide-react";
 
 interface DashboardHeroProps {
+  mode: "study" | "quiz";
   total: number;
   bankACount: number;
   bankBCount: number;
@@ -11,6 +12,7 @@ interface DashboardHeroProps {
 }
 
 export function DashboardHero({
+  mode,
   total,
   bankACount,
   bankBCount,
@@ -20,6 +22,7 @@ export function DashboardHero({
   onQuickExam,
 }: DashboardHeroProps) {
   const accuracyPct = answeredCount ? Math.round((correctCount / answeredCount) * 100) : null;
+  const isQuiz = mode === "quiz";
 
   return (
     <section className="mx-auto mt-4 max-w-[1140px] px-4 sm:px-6">
@@ -30,18 +33,26 @@ export function DashboardHero({
         />
 
         <div className="relative z-10 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-          <div>
+          <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2.5">
               <h2 className="font-display text-2xl leading-none font-black tracking-[-0.02em] uppercase sm:text-3xl">
-                AWS DOP-C02 <span className="text-[#f4511e]">PRACTICE</span> HUB
+                DOP-C02{" "}
+                <span className="text-[#f4511e]">
+                  {isQuiz ? "INTERACTIVE QUIZ" : "STUDY BANK"}
+                </span>
               </h2>
               <span className="rounded-full border border-white/15 bg-white/5 px-2.5 py-0.5 text-[10px] font-bold tracking-[0.06em] text-[#abc2ce] uppercase">
                 {bankACount} Core + {bankBCount} Practice Sets
               </span>
             </div>
+            <p className="mt-1.5 text-xs text-[#abc2ce]">
+              {isQuiz
+                ? "Click options A–G for instant grading, accuracy tracking, and Focus View."
+                : "Browse all scenarios by AWS domain and reveal Reasoning, Distractor Analysis & Exam Tips."}
+            </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-5 sm:gap-7">
+          <div className="flex shrink-0 flex-wrap items-center gap-4 sm:gap-5">
             <div className="flex flex-col">
               <strong className="font-display text-2xl leading-none font-black tracking-[-0.03em]">
                 {total}
@@ -78,7 +89,7 @@ export function DashboardHero({
             <div className="flex items-center gap-2">
               <button
                 onClick={onQuickExam}
-                className="inline-flex items-center gap-1.5 rounded-full bg-[#f4511e] px-4 py-2 text-[10px] font-black tracking-[0.09em] text-white uppercase transition hover:brightness-110"
+                className="inline-flex items-center gap-1.5 rounded-full bg-[#f4511e] px-3.5 py-2 text-[10px] font-black tracking-[0.08em] text-white uppercase transition hover:brightness-110"
               >
                 <Play className="h-3 w-3 fill-current" />
                 25-Q Mock Exam

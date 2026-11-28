@@ -239,6 +239,7 @@ export function App() {
 
       {(mode === "study" || mode === "quiz") && (
         <DashboardHero
+          mode={mode}
           total={questions.length}
           bankACount={bankACount}
           bankBCount={bankBCount}
