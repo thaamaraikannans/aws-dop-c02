@@ -1893,16 +1893,10 @@ def main() -> None:
     write_master_json(combined)
     write_anki_tsv(combined)
 
-    payload = json.dumps(combined, ensure_ascii=False).replace("</", "<\\/")
-    INDEX_HTML.write_text(HTML_TEMPLATE.replace("__QUESTIONS_JSON__", payload), encoding="utf-8")
-    GUIDE_REDIRECT_HTML.write_text(REDIRECT_HTML, encoding="utf-8")
-
     print(
         f"Built:\n"
         f"  - {MASTER_JSON_PATH.relative_to(ROOT)} ({len(combined)} questions)\n"
-        f"  - {ANKI_TSV_PATH.relative_to(ROOT)} ({len(combined)} cards)\n"
-        f"  - {INDEX_HTML.name} ({INDEX_HTML.stat().st_size / (1024 * 1024):.2f} MB)\n"
-        f"  - {GUIDE_REDIRECT_HTML.name} (redirect -> index.html)"
+        f"  - {ANKI_TSV_PATH.relative_to(ROOT)} ({len(combined)} cards)"
     )
 
 

@@ -1,36 +1,23 @@
 # AWS Certified DevOps Engineer – Professional (DOP-C02) Practice Hub
 
-[![Live Study Hub](https://img.shields.io/badge/Live_Study_Hub-GitHub_Pages-FF9900?style=for-the-badge&logo=amazonaws&logoColor=white)](https://thaamaraikannans.github.io/aws-dop-c02/)
-[![Questions](https://img.shields.io/badge/Questions-839-2563EB?style=for-the-badge)](https://thaamaraikannans.github.io/aws-dop-c02/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-10B981?style=for-the-badge)](LICENSE)
+[![Live App](https://img.shields.io/badge/Live_App-GitHub_Pages-FF9900?style=for-the-badge&logo=amazonaws&logoColor=white)](https://thaamaraikannans.github.io/aws-dop-c02/)
+[![Stack](https://img.shields.io/badge/React_19_+_TypeScript_+_Tailwind-2563EB?style=for-the-badge&logo=react&logoColor=white)](https://thaamaraikannans.github.io/aws-dop-c02/)
+[![Questions](https://img.shields.io/badge/Questions-839-10B981?style=for-the-badge)](https://thaamaraikannans.github.io/aws-dop-c02/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-64748B?style=for-the-badge)](LICENSE)
 
-A modern, community-driven **839-question AWS DOP-C02 Practice Hub, Timed Mock Exam Simulator, PowerShell CLI Quiz Runner, and Anki Flashcard Deck** curated and maintained by **[Thaamaraikannan (@thaamaraikannans)](https://github.com/thaamaraikannans)**.
+A modern, open-source **React + TypeScript + Vite + Tailwind CSS** exam preparation platform, timed mock exam simulator, domain readiness dashboard, PowerShell CLI quiz runner, and Anki flashcard bank for **AWS DOP-C02** — curated and maintained by **[Thaamaraikannan (@thaamaraikannans)](https://github.com/thaamaraikannans)**.
 
-### Launch Online Now: **[https://thaamaraikannans.github.io/aws-dop-c02/](https://thaamaraikannans.github.io/aws-dop-c02/)**
-
----
-
-## Features
-
-- **3 Interactive Modes ([Live App](https://thaamaraikannans.github.io/aws-dop-c02/))**:
-  - **Study Bank:** Filter across **839 questions** by bank (`Core Bank 410` / `Practice Sets 1–23`), **AWS Exam Domain**, **Question Type**, or **Bookmark/Accuracy status**, with instant keyword highlighting and structured Reasoning + Distractor Analysis + Exam Tips.
-  - **Interactive Quiz:** Clickable `A`–`G` options with instant grading, multi-select checking, and persistent browser progress (`localStorage`).
-  - **Timed Mock Exam Simulator:** Configure 10, 25, 50, or full **75-question (180-min)** timed exams with a live countdown timer, question navigator palette, flag-for-review, and domain-by-domain pass/fail breakdown.
-- **Zero-Backend & 100% Offline Ready:** Works seamlessly both on GitHub Pages (`index.html`) and locally by opening `index.html` directly in any browser.
-- **Export Weak List:** Download bookmarked and missed questions directly as JSON for focused revision.
+### Launch Live App: **[https://thaamaraikannans.github.io/aws-dop-c02/](https://thaamaraikannans.github.io/aws-dop-c02/)**
 
 ---
 
-## What's Inside
+## Key Features
 
-| Resource | Count | Description |
-|---|---|---|
-| **[Live Study Hub (`index.html`)](https://thaamaraikannans.github.io/aws-dop-c02/)** | **839 questions** | Interactive web app with Dark/Light mode, Mock Exam Simulator & Study Bank |
-| **[data/dop_c02_master_questions.json](data/dop_c02_master_questions.json)** | **839 questions** | Unified, domain-tagged JSON dataset for developers & study apps |
-| **[data/dop_c02_bank_a.json](data/dop_c02_bank_a.json)** | **410 questions** | Core scenario bank with peer discussion notes & vote counts |
-| **[data/dop_c02_bank_b.json](data/dop_c02_bank_b.json)** | **429 questions** | Practice Sets 1–23 with reasoning, distractor elimination & walkthrough links |
-| **[data/dop_c02_anki_deck.tsv](data/dop_c02_anki_deck.tsv)** | **839 cards** | Ready-to-import Anki flashcard deck (`Front`, `Back`, `Tags`) |
-| **[data/dop_c02_questions.txt](data/dop_c02_questions.txt)** | **410 questions** | Plain-text printable study reference |
+- **Study Bank (`839 Questions`):** Filter across **Core Bank (410)** and **Practice Sets 1–23 (429)** by **AWS Exam Domain**, **Set (`S1`–`S23`)**, **Question Type**, or **Bookmark/Accuracy Status**, with `/` shortcut search and structured **Reasoning**, **Distractor Analysis**, and **Exam Tip** callouts.
+- **Interactive Quiz Mode:** Clickable `A`–`G` options with instant grading, multi-select checking, and persistent browser progress (`localStorage`).
+- **Timed Mock Exam Simulator:** Configure `10 / 25 / 50 / 75` questions (up to full 180-minute exam length) with a countdown timer, question navigator palette, flag-for-review, and post-exam domain breakdown report.
+- **Domain Readiness Analytics:** Track coverage and accuracy per AWS DOP-C02 domain against the 75% passing benchmark, and jump straight into weak areas.
+- **Community Feedback Loop:** Every question includes a 1-click **Report / Discuss on GitHub** button and JSON **Export Weak List**.
 
 ---
 
@@ -38,91 +25,85 @@ A modern, community-driven **839-question AWS DOP-C02 Practice Hub, Timed Mock E
 
 ```text
 aws-dop-c02/
-├── README.md
-├── CONTRIBUTING.md
-├── LICENSE
-├── index.html                        # Primary interactive Study Hub & Mock Exam web app
-├── DOP-C02_Study_Guide.html          # Redirect -> index.html for backward compatibility
+├── .github/workflows/deploy.yml      # GitHub Actions build & deploy to GitHub Pages
+├── src/
+│   ├── components/
+│   │   ├── Navbar.tsx                # Mode switcher, weak-list export, theme toggle
+│   │   ├── DashboardHero.tsx         # Live KPI progress, accuracy & quick exam CTA
+│   │   ├── FilterSidebar.tsx         # Banks, AWS domains, Practice Sets S1–S23
+│   │   ├── QuestionCard.tsx          # Interactive options, votes, structured explanations
+│   │   ├── MockExamSimulator.tsx     # Timed exam engine + palette + domain report
+│   │   └── AnalyticsView.tsx         # Domain readiness & coverage breakdown
+│   ├── hooks/usePersistentState.ts   # Typed localStorage persistence
+│   ├── types/question.ts             # TypeScript schema definitions
+│   ├── utils/questionUtils.ts        # Grading, explanation parser, domain stats
+│   ├── App.tsx
+│   └── main.tsx
 ├── data/
 │   ├── dop_c02_master_questions.json # Combined 839-question domain-tagged JSON bank
 │   ├── dop_c02_bank_a.json           # Core question bank (410 Qs)
 │   ├── dop_c02_bank_b.json           # Practice Sets 1–23 (429 Qs)
 │   ├── dop_c02_anki_deck.tsv         # 839-card Anki import deck
-│   └── dop_c02_questions.txt         # Plain-text question reference
-└── scripts/
-    ├── practice_quiz.ps1             # Interactive PowerShell CLI quiz runner
-    ├── build_study_guide.py          # Rebuilds index.html, Master JSON, and Anki TSV
-    ├── validate_questions.py         # Validates JSON schema, IDs, options, and answers
-    ├── merge_datasets.ps1            # Deduplicates & merges custom JSON banks
-    ├── extract_practice_sets.py      # Extracts practice sets from local caption/OCR cache
-    └── youtube_urls.txt              # Reference links for Practice Sets 1–23
+│   └── dop_c02_questions.txt         # Plain-text printable reference
+├── scripts/
+│   ├── practice_quiz.ps1             # Interactive PowerShell CLI quiz runner
+│   ├── build_study_guide.py          # Rebuilds Master JSON & Anki TSV from source banks
+│   ├── validate_questions.py         # Validates JSON schema, IDs, options & answers
+│   ├── merge_datasets.ps1            # Deduplicates & merges custom JSON banks
+│   ├── extract_practice_sets.py      # Extracts practice sets from local caption/OCR cache
+│   └── youtube_urls.txt              # Reference links for Practice Sets 1–23
+├── package.json
+├── vite.config.ts
+└── tsconfig.json
 ```
 
 ---
 
-## Quick Start for Learners
+## Local Development (React + Vite)
 
-### 1. Use Online or Offline in Browser
-Visit **[https://thaamaraikannans.github.io/aws-dop-c02/](https://thaamaraikannans.github.io/aws-dop-c02/)** or clone the repo and open `index.html` locally.
-
-### 2. Terminal Practice Quiz (Windows PowerShell)
-```powershell
-powershell -ExecutionPolicy Bypass -File .\scripts\practice_quiz.ps1
+```bash
+git clone https://github.com/thaamaraikannans/aws-dop-c02.git
+cd aws-dop-c02
+npm install
+npm run dev
 ```
-With parameters:
-```powershell
-# Practice 20 questions sequentially from Practice Sets 1–23
-powershell -ExecutionPolicy Bypass -File .\scripts\practice_quiz.ps1 -Dataset bank_b -Mode sequential -Count 20
 
-# Practice 15 random questions from the 839-question Master Bank
+Build for production:
+
+```bash
+npm run build
+```
+
+> **GitHub Pages Deployment:** Push to `main` triggers `.github/workflows/deploy.yml` automatically. Ensure **Settings → Pages → Build and deployment → Source** is set to **GitHub Actions**.
+
+---
+
+## CLI Quiz & Anki Deck
+
+### PowerShell CLI Quiz
+```powershell
 powershell -ExecutionPolicy Bypass -File .\scripts\practice_quiz.ps1 -Dataset master -Mode random -Count 15
 ```
 
-### 3. Import Into Anki
-1. Open Anki → **File → Import** → select `data/dop_c02_anki_deck.tsv`.
-2. Choose **Tab** separator and enable **Allow HTML in fields**.
+### Anki Flashcards
+Import `data/dop_c02_anki_deck.tsv` into Anki (`File → Import`, **Tab** separated, **Allow HTML in fields**).
 
 ---
 
-## Quick Start for Developers & Contributors
-
-All build and validation scripts use **Python 3 standard library only** — zero external dependencies required:
+## Data Validation & Building
 
 ```bash
-# Validate all JSON question banks
+# Validate all JSON question banks (Python 3 stdlib only)
 python scripts/validate_questions.py
 
-# Rebuild Master JSON, Anki TSV (839 cards), and index.html
+# Rebuild Master JSON & Anki TSV (839 cards)
 python scripts/build_study_guide.py
 ```
 
-### JSON Question Schema
-```json
-{
-  "id": "DOP-C02-PS-Q001",
-  "source": "bank_b",
-  "source_label": "Practice Set 1",
-  "set_number": 1,
-  "topic": 1,
-  "question_number": 1,
-  "domain": "Observability & Logging",
-  "exam": "AWS Certified DevOps Engineer - Professional (DOP-C02)",
-  "type": "single_choice",
-  "required_choices_count": 1,
-  "question": "...",
-  "options": { "A": "...", "B": "...", "C": "...", "D": "..." },
-  "options_list": [{ "key": "A", "text": "..." }],
-  "correct_answers": ["A"],
-  "explanation": "...",
-  "source_url": "https://..."
-}
-```
-
-See [CONTRIBUTING.md](CONTRIBUTING.md) to help expand explanations, fix typos, or add new questions.
+See [CONTRIBUTING.md](CONTRIBUTING.md) to contribute questions, improve explanations, or add UI features.
 
 ---
 
-## Community & License
+## License
 
-Maintained by **[Thaamaraikannan (@thaamaraikannans)](https://github.com/thaamaraikannans)** for the AWS DevOps learning community.  
-Released under the [MIT License](LICENSE).
+Maintained by **[Thaamaraikannan (@thaamaraikannans)](https://github.com/thaamaraikannans)** under the [MIT License](LICENSE).

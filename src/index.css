@@ -1,0 +1,132 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --bg-sky: #8cc9f2;
+  --ink: #07121c;
+  --orange: #f4511e;
+  --blue-mid: #63afe5;
+  --ice: #f6fbfd;
+  --ice-blue: #ddf3ff;
+  --display: "Barlow Condensed", Impact, sans-serif;
+  --body: "Archivo", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    overflow-x: clip;
+  }
+
+  body {
+    font-family: var(--body);
+    background: var(--bg-sky);
+    color: var(--ink);
+    margin: 0;
+    overflow-x: hidden;
+  }
+
+  html.dark body {
+    background: #07121c;
+    color: #ecf9ff;
+  }
+
+  ::selection {
+    background: var(--orange);
+    color: #ffffff;
+  }
+
+  mark {
+    background-color: #fde047;
+    color: #07121c;
+    padding: 0 3px;
+    border-radius: 4px;
+  }
+}
+
+.font-display {
+  font-family: var(--display);
+}
+
+.atmosphere {
+  pointer-events: none;
+  z-index: -1;
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 88% 12%, rgba(255, 255, 255, 0.77), transparent 24%),
+    radial-gradient(circle at 7% 42%, rgba(221, 243, 255, 0.8), transparent 24%),
+    linear-gradient(140deg, #96d3f5, #71bce9 46%, #a8d9f4);
+}
+
+html.dark .atmosphere {
+  background:
+    radial-gradient(circle at 85% 15%, rgba(244, 81, 30, 0.14), transparent 28%),
+    radial-gradient(circle at 12% 45%, rgba(99, 175, 229, 0.14), transparent 30%),
+    linear-gradient(145deg, #050d15, #07121c 55%, #0c1f2e);
+}
+
+.atmosphere i {
+  position: absolute;
+  width: 45vw;
+  height: 31vw;
+  border-radius: 999px;
+  filter: blur(72px);
+  background: rgba(255, 255, 255, 0.67);
+  animation: drift 18s ease-in-out infinite;
+}
+
+.atmosphere i:nth-child(1) {
+  top: 11%;
+  left: -14%;
+}
+
+.atmosphere i:nth-child(2) {
+  top: 52%;
+  right: -15%;
+  background: #c9eeff;
+  animation-delay: -5s;
+}
+
+.atmosphere i:nth-child(3) {
+  top: 79%;
+  left: 25%;
+  background: #77b8e0;
+  animation-delay: -11s;
+}
+
+html.dark .atmosphere i {
+  background: rgba(99, 175, 229, 0.12);
+}
+
+html.dark .atmosphere i:nth-child(2) {
+  background: rgba(244, 81, 30, 0.08);
+}
+
+@keyframes drift {
+  50% {
+    transform: translate(10vw, 5vh) scale(1.15);
+  }
+}
+
+.marquee-track {
+  width: max-content;
+  display: flex;
+  animation: marquee 28s linear infinite;
+}
+
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.hard-shadow {
+  box-shadow: 12px 12px rgba(7, 18, 28, 0.2);
+}
+
+html.dark .hard-shadow {
+  box-shadow: 12px 12px rgba(244, 81, 30, 0.16);
+}
