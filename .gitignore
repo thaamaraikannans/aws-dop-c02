@@ -1,0 +1,9 @@
+*.pyc
+__pycache__/
+.venv/
+.examtopics_cache/
+youtube_cache/
+clean_pages/
+*_smoke*.txt
+* dumps.txt
+*.zip
